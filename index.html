@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حاسبة الطاقة الشمسية للمنزل — السودان | Solar Calculator Sudan</title>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;margin:0;background:#f7f7f5;color:#1c1c1a;line-height:1.7}
+header{background:#fff;border-bottom:1px solid #e5e5e0;padding:24px 16px;text-align:center}
+h1{margin:0 0 6px;font-size:1.6rem}header p{margin:0;color:#666}
+main{max-width:860px;margin:0 auto;padding:20px 16px 40px}
+.card{background:#fff;border:1px solid #e5e5e0;border-radius:12px;padding:18px;margin-bottom:16px}
+table{width:100%;border-collapse:collapse}th,td{padding:8px 6px;border-bottom:1px solid #eee;text-align:right}
+input[type=number]{width:80px;padding:6px;border:1px solid #ccc;border-radius:8px;font-size:1rem}
+select{padding:8px;border:1px solid #ccc;border-radius:8px;font-size:1rem;font-family:inherit}
+button{padding:9px 18px;border:0;border-radius:10px;background:#b7791f;color:#fff;font-size:1rem;cursor:pointer}
+button.ghost{background:#fff;color:#b7791f;border:1px solid #b7791f}
+button.del{background:none;color:#b3261e;padding:2px 8px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.stat{background:#fdf6e3;border:1px solid #f0dfae;border-radius:12px;padding:14px;text-align:center}
+.stat b{display:block;font-size:1.5rem;color:#8a5d00}.stat span{color:#666;font-size:.9rem}
+.note{color:#666;font-size:.92rem}footer{text-align:center;color:#888;padding:20px;font-size:.9rem}
+</style>
+</head>
+<body>
+<header>
+<h1>☀️ حاسبة الطاقة الشمسية للمنزل</h1>
+<p>احسب حجم منظومتك الشمسية في السودان: الأحمال، البطاريات، الألواح، والإنفرتر</p>
+</header>
+<main>
+<section class="card">
+<h2>1) أحمال المنزل</h2>
+<table>
+<thead><tr><th>الجهاز</th><th>القدرة (واط)</th><th>العدد</th><th>ساعات التشغيل/يوم</th><th>الطاقة (واط.ساعة)</th><th></th></tr></thead>
+<tbody id="loads"></tbody>
+</table>
+<div class="row">
+<select id="preset">
+<option value="">— أضف جهازاً جاهزاً —</option>
+<option value="لمبة LED|10">لمبة LED (10W)</option>
+<option value="مروحة سقف|75">مروحة سقف (75W)</option>
+<option value="ثلاجة|150">ثلاجة (150W)</option>
+<option value="تلفزيون|100">تلفزيون (100W)</option>
+<option value="مكيف شباك|1500">مكيف شباك (1500W)</option>
+<option value="مكيف اسبليت انفرتر|1200">مكيف اسبليت انفرتر (1200W)</option>
+<option value="غسالة|500">غسالة (500W)</option>
+<option value="راوتر واي فاي|10">راوتر واي فاي (10W)</option>
+<option value="شاحن تلفون|10">شاحن تلفون (10W)</option>
+<option value="مضخة مياه|750">مضخة مياه (750W)</option>
+</select>
+<button id="addPreset">إضافة</button>
+<button id="addCustom" class="ghost">جهاز مخصص</button>
+</div>
+</section>
+<section class="card">
+<h2>2) إعدادات المنظومة</h2>
+<div class="row">
+<label>ساعات الشمس الفعالة/يوم:
+<input type="number" id="sunHours" value="5.5" min="1" max="10" step="0.1"></label>
+<label>جهد البطاريات:
+<select id="voltage"><option>12</option><option selected>24</option><option>48</option></select> فولت</label>
+<label>نوع البطارية:
+<select id="battType"><option value="0.5">رصاص (تفريغ 50%)</option><option value="0.8" selected>ليثيوم (تفريغ 80%)</option></select></label>
+<label>أيام الاحتياطي:
+<input type="number" id="autonomy" value="1" min="0.5" max="5" step="0.5"></label>
+</div>
+<p class="note">في معظم السودان ساعات الشمس الفعالة بين 5 و6.5 ساعة يومياً (بورتسودان والخرطوم حوالي 5.5–6).</p>
+</section>
+<section class="card">
+<h2>3) النتيجة المقترحة</h2>
+<div class="grid">
+<div class="stat"><b id="rEnergy">0</b><span>استهلاك يومي (واط.ساعة)</span></div>
+<div class="stat"><b id="rPeak">0</b><span>أقصى حمل لحظي (واط)</span></div>
+<div class="stat"><b id="rPanels">0</b><span>قدرة الألواح المطلوبة (واط)</span></div>
+<div class="stat"><b id="rPanelCount">0</b><span>عدد ألواح 550 واط</span></div>
+<div class="stat"><b id="rBattery">0</b><span>سعة البطاريات (أمبير.ساعة)</span></div>
+<div class="stat"><b id="rInverter">0</b><span>حجم الإنفرتر المقترح (واط)</span></div>
+</div>
+<p class="note">الحساب تقريبي للاسترشاد: أضفنا 25% هامش أمان للألواح والإنفرتر، و85% كفاءة منظومة. راجع فنياً مختصاً قبل الشراء، خاصة مع أحمال المحركات (ثلاجة/مكيف) التي تسحب تيار بدء عالٍ.</p>
+</section>
+</main>
+<footer>مشروع مفتوح المصدر من الأستاذ أسامة أونور — رخصة MIT</footer>
+<script>
+const $=id=>document.getElementById(id);
+let loads=[
+ {name:'لمبة LED',w:10,n:6,h:6},
+ {name:'مروحة سقف',w:75,n:3,h:10},
+ {name:'ثلاجة',w:150,n:1,h:12},
+ {name:'تلفزيون',w:100,n:1,h:5},
+ {name:'راوتر واي فاي',w:10,n:1,h:24}
+];
+function render(){
+  const tb=$('loads');tb.innerHTML='';
+  loads.forEach((l,i)=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${l.name}</td>
+      <td><input type="number" min="0" value="${l.w}" data-i="${i}" data-k="w"></td>
+      <td><input type="number" min="0" value="${l.n}" data-i="${i}" data-k="n"></td>
+      <td><input type="number" min="0" max="24" step="0.5" value="${l.h}" data-i="${i}" data-k="h"></td>
+      <td>${(l.w*l.n*l.h).toLocaleString('ar-EG')}</td>
+      <td><button class="del" data-del="${i}">حذف ✕</button></td>`;
+    tb.appendChild(tr);
+  });
+  tb.querySelectorAll('input').forEach(inp=>inp.oninput=()=>{
+    loads[inp.dataset.i][inp.dataset.k]=+inp.value||0;calc();syncEnergy();
+  });
+  tb.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{loads.splice(+b.dataset.del,1);render();});
+  calc();
+}
+function syncEnergy(){
+  [...$('loads').rows].forEach((r,i)=>r.cells[4].textContent=(loads[i].w*loads[i].n*loads[i].h).toLocaleString('ar-EG'));
+}
+function calc(){
+  const energy=loads.reduce((s,l)=>s+l.w*l.n*l.h,0);
+  const peak=loads.reduce((s,l)=>s+l.w*l.n,0);
+  const sun=+$('sunHours').value||5.5, volt=+$('voltage').value, dod=+$('battType').value, days=+$('autonomy').value||1;
+  const panels=energy/(sun*0.85)*1.25;
+  const batteryAh=energy*days/(volt*dod*0.9);
+  const inverter=peak*1.25;
+  const fmt=n=>Math.round(n).toLocaleString('ar-EG');
+  $('rEnergy').textContent=fmt(energy);
+  $('rPeak').textContent=fmt(peak);
+  $('rPanels').textContent=fmt(panels);
+  $('rPanelCount').textContent=Math.max(1,Math.ceil(panels/550)).toLocaleString('ar-EG');
+  $('rBattery').textContent=fmt(batteryAh)+' Ah / '+volt+'V';
+  $('rInverter').textContent=fmt(inverter);
+}
+$('addPreset').onclick=()=>{
+  const v=$('preset').value;if(!v)return;
+  const [name,w]=v.split('|');loads.push({name,w:+w,n:1,h:5});render();
+};
+$('addCustom').onclick=()=>{
+  const name=prompt('اسم الجهاز:');if(!name)return;
+  const w=+prompt('القدرة بالواط:')||0;loads.push({name,w,n:1,h:5});render();
+};
+['sunHours','voltage','battType','autonomy'].forEach(id=>$(id).oninput=calc);
+render();
+</script>
+</body>
+</html>
